@@ -12,7 +12,7 @@ build: .build/ssd-monitor
 	ln -sf "SSD Monitor.app/Contents/MacOS/ssd-monitor" $@
 
 test: build
-	$(SWIFT) Sources/Monitor.swift Tests/main.swift -o .build/tests
+	$(SWIFT) Sources/Monitor.swift Sources/Details.swift Sources/SystemProcess.swift Tests/main.swift -o .build/tests
 	.build/tests
 	.build/ssd-monitor check "30=2,60=4"
 	! .build/ssd-monitor check "0=1"

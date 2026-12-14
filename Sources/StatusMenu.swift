@@ -49,6 +49,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
                 let name = info?.name ?? "Unknown"
                 let row = menu.addItem(withTitle: "\(name) (\(id.pid))    \(size(bytes))",
                                        action: nil, keyEquivalent: "")
+                if info?.isSystem == true {
+                    row.title += "  "
+                    row.setAccessibilityLabel(row.title + ", macOS component")
+                    row.toolTip = "Apple-signed executable in a macOS system location"
+                }
                 row.submenu = processMenu(id, info)
             }
         } else {
@@ -71,6 +76,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
                 fields.append(("Process", info.name))
                 if info.path != info.name { fields.append(("Executable", info.path)) }
             }
+            if info.isSystem { fields.append(("Origin", "macOS component (Apple-signed)")) }
             if let directory = info.directory { fields.append(("Working directory", directory)) }
             if let pid = info.parentPID { fields.append(("Parent PID", String(pid))) }
             if let path = info.parentPath, path != "unknown" { fields.append(("Parent", path)) }

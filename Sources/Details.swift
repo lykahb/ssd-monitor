@@ -11,6 +11,7 @@ func executable(_ pid: Int32) -> String {
 
 struct Details {
     let path: String
+    var isSystem = false
     private(set) var parentPID: Int32?
     private(set) var parentPath: String?
     private(set) var directory: String?

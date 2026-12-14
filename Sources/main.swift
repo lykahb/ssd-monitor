@@ -42,6 +42,7 @@ final class Watcher: NSObject, UNUserNotificationCenterDelegate {
     var statusMenu: StatusMenu?
     var monitor: Monitor
     var details = [Identity: (time: Double, info: Details)]()
+    private let signatures = DispatchQueue(label: "local.ssd-monitor.signatures", qos: .utility)
     let lifetime: Double
 
     init(_ rules: [Rule]) {
@@ -57,7 +58,21 @@ final class Watcher: NSObject, UNUserNotificationCenterDelegate {
         let alerts = monitor.sample(values, tick: tick, time: now)
         details = details.filter { now - $0.value.time < lifetime }
         for id in monitor.active {
-            details[id] = (now, details[id]?.info ?? Details(id))
+            // An exec can replace the binary without changing the PID or start time.
+            if let cached = details[id], cached.info.path == executable(id.pid) {
+                details[id]?.time = now
+                continue
+            }
+            let info = Details(id)
+            details[id] = (now, info)
+            guard statusMenu != nil, SystemProcess.isSystemPath(info.path) else { continue }
+            signatures.async { [weak self] in
+                guard SystemProcess.matches(id, path: info.path) else { return }
+                DispatchQueue.main.async { [weak self] in
+                    guard self?.details[id]?.info.path == info.path else { return }
+                    self?.details[id]?.info.isSystem = true
+                }
+            }
         }
         for alert in alerts {
             let scope = alert.rule.perProcess ? "Process" : "Combined"

@@ -24,7 +24,7 @@ make build
 
 ## Menu bar
 
-<img src="docs/menu.png" width="275" alt="SSD Monitor showing the current write rate, total writes and five busiest processes">
+<img src="docs/menu.png" width="291" alt="SSD Monitor showing the current write rate, total writes and five busiest processes">
 
 *Example with real process names and simulated PIDs and write statistics.*
 
@@ -37,6 +37,8 @@ Click the drive icon to see three measurements. The menu refreshes each time you
 | Top five writers | Total bytes per process over the last five minutes |
 
 While the windows fill, the labels show how much time has elapsed. Hover over a writer and click a field to copy its value. **Copy All Details** includes the executable, PID, parent and working directory when available.
+
+The Apple logo marks an executable in a recognized macOS location whose running code satisfies Apple's `anchor apple` signing requirement. Hover over the row for details. Verification runs in the background. Processes that exit early, cannot be verified or run from other locations stay unmarked. The marker identifies the executable only. For example, a system shell can run a third-party script. All processes use the same alert thresholds.
 
 ## How it works
 
